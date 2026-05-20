@@ -9,7 +9,7 @@ tags: javascript, beginners
 
 ---
 
-Hace unos días, un seguidor de [Laserants.com](https://laserants.com), hizo la pregunta de si una función era un objeto. Mi respuesta fue en torno a explicar cómo casi todo es un objeto en JavaScript. He acá una clasificación de los `types` en JavaScript:
+Hace unos días, una persona se acercó conmigo y me hizo la pregunta de si una función era un objeto. Mi respuesta fue en torno a explicar cómo casi todo es un objeto en JavaScript. He acá una clasificación de los `types` en JavaScript:
 
 - **Primitivos (cadena, número, nulo, booleano, indefinido, símbolo)**: estos son tipos de datos inmutables. No son objetos, no tienen métodos y se almacenan en memoria por valor.
 - **No primitivos (funciones, matrices y objetos)**: estos son tipos de datos mutables. Son objetos y se almacenan en memoria por referencia.

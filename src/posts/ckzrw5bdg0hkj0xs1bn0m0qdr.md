@@ -23,8 +23,6 @@ El acoplamiento es el grado en que todos estos elementos se relacionan entre sí
 ## Cómo aplicar los principios SOLID en JavaScript
 Ya vimos un poco de teoría y ahora nos vamos a enfocar en la práctica. En esta parte de este artículo buscaremos cómo aplicar cada uno de los principios en éste maravilloso lenguaje.
 
-Por cierto, si estás buscando como convertirte en un mejor desarrollador de software, te dejo [esta guía que fue escrita en Laserants](https://laserants.com/6-cosas-que-puedes-hacer-para-convertirte-en-un-mejor-desarrollador-de-software/).
-
 ## Los cinco principios SOLID son:
 - S – Principio de responsabilidad única (Single responsibility principle)
 - O – Principio de abierto/cerrado (Open/Close principle)
