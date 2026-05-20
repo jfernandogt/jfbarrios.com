@@ -121,7 +121,6 @@
 }
 
 /* ── Highlight.js token colors (matches dark theme) ──────────────────────── */
-/* Hashnode delivers pre-tokenized HTML with hljs-* classes — we just need CSS */
 .hljs-comment,
 .hljs-quote {
   color: oklch(0.55 0.02 230);

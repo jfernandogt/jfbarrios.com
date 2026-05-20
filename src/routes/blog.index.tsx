@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
-import { postsQueryOptions } from "@/lib/hashnode";
+import { postsQueryOptions } from "@/lib/posts";
 
 export const Route = createFileRoute("/blog/")({
   loader: ({ context: { queryClient } }) =>

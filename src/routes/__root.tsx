@@ -12,7 +12,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { PageTransition } from "@/components/PageTransition";
 import { Toaster } from "@/components/ui/sonner";
-import { fetchPublicationSeo } from "@/lib/hashnode";
+import { fetchPublicationSeo } from "@/lib/posts";
 import { schemaMarkupScript } from "@/components/SchemaMarkup";
 import appCss from "../styles.css?url";
 // LCP image preload URL — imported so Vite hashes it correctly in production.
@@ -73,11 +73,6 @@ if('requestIdleCallback' in window){
 }
 `.trim()
   : "";
-
-// ── SEO defaults ────────────────────────────────────────────────────────────
-// These are used when Hashnode's publication SEO fields are not set.
-// Override them by setting VITE_SEO_TITLE and VITE_SEO_DESCRIPTION in your
-// .env file (or the Cloudflare Workers / Wrangler environment variables).
 
 const DEFAULT_SEO_TITLE =
   import.meta.env.VITE_SEO_TITLE ??

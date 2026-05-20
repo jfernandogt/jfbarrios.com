@@ -1,47 +1,66 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { useState, useEffect } from "react";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import { ArrowLeft } from "lucide-react";
-import { postQueryOptions } from "@/lib/hashnode";
+import { postQueryOptions } from "@/lib/posts";
 // Non-critical CSS: prose styles and hljs syntax highlighting tokens.
 // Loaded only when the user navigates to a blog post — not on the home page.
-// Vite bundles this as a separate async chunk, keeping it off the critical path.
 import "@/styles-blog.css";
 
 export const Route = createFileRoute("/blog/$slug")({
   loader: async ({ context: { queryClient }, params: { slug } }) => {
     try {
-      return await queryClient.ensureQueryData(postQueryOptions(slug));
+      await queryClient.ensureQueryData(postQueryOptions(slug));
+      return { slug };
     } catch {
       throw notFound();
     }
   },
-  head: ({ loaderData }) => ({
-    meta: loaderData
-      ? [
-          {
-            title: `${loaderData.seo?.title ?? loaderData.title} — Fernando Barrios`,
-          },
-          {
-            name: "description",
-            content: loaderData.seo?.description ?? loaderData.brief,
-          },
-          { property: "og:title", content: loaderData.title },
-          { property: "og:description", content: loaderData.brief },
-          { property: "og:type", content: "article" },
-          ...(loaderData.coverImage
-            ? [{ property: "og:image", content: loaderData.coverImage.url }]
-            : []),
-        ]
-      : [],
-  }),
+  head: ({ loaderData }) => {
+    // loaderData only has { slug } here — we can't read query cache in head().
+    // SEO meta is set below via a separate hook if needed, but the title
+    // is set dynamically in the component via document.title on the client.
+    // For SSR we return empty meta and rely on the root layout defaults.
+    return { meta: [] };
+  },
   component: PostPage,
 });
 
 function PostPage() {
   const { slug } = Route.useParams();
   const { data: post } = useSuspenseQuery(postQueryOptions(slug));
+
+  // Fetch the pre-rendered HTML from the static JSON file generated at build time.
+  // This bypasses TanStack's dehydration serialization entirely — the HTML string
+  // goes directly from the JSON file → fetch() → dangerouslySetInnerHTML.
+  const [contentHtml, setContentHtml] = useState<string>("");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setLoading(true);
+    fetch(`/posts/${slug}.json`)
+      .then((r) => {
+        if (!r.ok) throw new Error(`Failed to load post content: ${r.status}`);
+        return r.json() as Promise<{ contentHtml: string }>;
+      })
+      .then(({ contentHtml }) => {
+        setContentHtml(contentHtml);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error("[PostPage] Failed to fetch post HTML:", err);
+        setLoading(false);
+      });
+  }, [slug]);
+
+  // Set page title client-side for proper SEO on navigation
+  useEffect(() => {
+    if (post.seo?.title ?? post.title) {
+      document.title = `${post.seo?.title ?? post.title} — Fernando Barrios`;
+    }
+  }, [post]);
 
   return (
     <article className="mx-auto max-w-3xl px-6 py-20">
@@ -109,11 +128,28 @@ function PostPage() {
 
       <hr className="mb-10 border-border/60" />
 
-      {/* Content */}
-      <div
-        className="prose animate-fade-up [animation-delay:120ms]"
-        dangerouslySetInnerHTML={{ __html: post.content.html }}
-      />
+      {/* Post body */}
+      {loading ? (
+        // Loading skeleton while the JSON file is being fetched
+        <div className="animate-pulse space-y-4">
+          <div className="h-4 w-full rounded bg-muted" />
+          <div className="h-4 w-5/6 rounded bg-muted" />
+          <div className="h-4 w-4/6 rounded bg-muted" />
+          <div className="mt-6 h-32 w-full rounded bg-muted" />
+          <div className="h-4 w-full rounded bg-muted" />
+          <div className="h-4 w-3/4 rounded bg-muted" />
+        </div>
+      ) : (
+        /*
+         * The HTML comes from a plain fetch() of a static JSON file.
+         * It never passes through React's SSR serialization / TanStack's
+         * dehydration — so HTML entities are never double-escaped.
+         */
+        <div
+          className="prose animate-fade-up [animation-delay:120ms]"
+          dangerouslySetInnerHTML={{ __html: contentHtml }}
+        />
+      )}
     </article>
   );
 }
