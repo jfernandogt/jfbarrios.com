@@ -14,6 +14,7 @@ export function Header() {
       <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
         <Link
           to="/"
+          aria-label="Ir a la página principal"
           className="flex items-center gap-2 font-display text-lg font-bold"
         >
           <span className="grid h-9 w-9 place-items-center rounded-lg bg-[image:var(--gradient-hero)] text-primary-foreground shadow-[var(--shadow-glow)]">

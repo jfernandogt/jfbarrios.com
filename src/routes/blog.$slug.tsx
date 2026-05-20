@@ -1,13 +1,19 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
-import { format } from "date-fns";
-import { es } from "date-fns/locale";
 import { ArrowLeft } from "lucide-react";
 import { postQueryOptions } from "@/lib/posts";
-// Non-critical CSS: prose styles and hljs syntax highlighting tokens.
-// Loaded only when the user navigates to a blog post — not on the home page.
-import "@/styles-blog.css";
+import blogCssUrl from "@/styles-blog.css?url";
+
+/** Formats a date string in Spanish using the native Intl API.
+ *  Replaces date-fns to avoid shipping ~13 KB of locale data. */
+function formatDate(dateStr: string) {
+  return new Intl.DateTimeFormat("es", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  }).format(new Date(dateStr));
+}
 
 export const Route = createFileRoute("/blog/$slug")({
   loader: async ({ context: { queryClient }, params: { slug } }) => {
@@ -31,6 +37,17 @@ export const Route = createFileRoute("/blog/$slug")({
 function PostPage() {
   const { slug } = Route.useParams();
   const { data: post } = useSuspenseQuery(postQueryOptions(slug));
+
+  // Non-critical CSS: prose styles and hljs syntax highlighting tokens.
+  // Injected as a <link> so Vite does NOT bundle it into the main CSS chunk,
+  // keeping it off the render-blocking critical path for the home page.
+  useEffect(() => {
+    if (document.querySelector(`link[href="${blogCssUrl}"]`)) return;
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = blogCssUrl;
+    document.head.appendChild(link);
+  }, []);
 
   // Fetch the pre-rendered HTML from the static JSON file generated at build time.
   // This bypasses TanStack's dehydration serialization entirely — the HTML string
@@ -116,9 +133,7 @@ function PostPage() {
             <span>{post.author.name}</span>
             <span>·</span>
             <time dateTime={post.publishedAt}>
-              {format(new Date(post.publishedAt), "dd MMM yyyy", {
-                locale: es,
-              })}
+              {formatDate(post.publishedAt)}
             </time>
             <span>·</span>
             <span>{post.readTimeInMinutes} min de lectura</span>

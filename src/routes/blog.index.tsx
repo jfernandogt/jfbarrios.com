@@ -1,8 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { format } from "date-fns";
-import { es } from "date-fns/locale";
 import { postsQueryOptions } from "@/lib/posts";
+
+/** Formats a date string as "dd MMM yyyy" in Spanish using the native Intl API.
+ *  Replaces date-fns to avoid shipping ~13 KB of locale data. */
+function formatDate(dateStr: string) {
+  return new Intl.DateTimeFormat("es", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  }).format(new Date(dateStr));
+}
 
 export const Route = createFileRoute("/blog/")({
   loader: ({ context: { queryClient } }) =>
@@ -54,9 +62,7 @@ function BlogPage() {
               >
                 <div className="flex items-center gap-3 font-mono text-xs text-muted-foreground">
                   <time dateTime={post.publishedAt}>
-                    {format(new Date(post.publishedAt), "dd MMM yyyy", {
-                      locale: es,
-                    })}
+                    {formatDate(post.publishedAt)}
                   </time>
                   <span>·</span>
                   <span>{post.readTimeInMinutes} min de lectura</span>
