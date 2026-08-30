@@ -250,6 +250,18 @@ function RootComponent() {
   // a page_view event manually each time TanStack Router finishes loading a route.
   useEffect(() => {
     if (!GA_ID) return;
+    // Router "onLoad" only fires for client-side navigations — it never fires
+    // for the initial route, since that one is already resolved by SSR before
+    // this component mounts (isLoading arrives at the client already `false`,
+    // so it never transitions true → false here). Without this, every visitor
+    // who lands directly on a page and doesn't navigate further is never
+    // counted at all. Send that first page_view explicitly on mount.
+    if (typeof window.gtag === "function") {
+      window.gtag("event", "page_view", {
+        page_path: router.state.location.pathname,
+        page_search: router.state.location.search,
+      });
+    }
     const unsub = router.subscribe("onLoad", ({ toLocation }) => {
       if (typeof window.gtag === "function") {
         window.gtag("event", "page_view", {
